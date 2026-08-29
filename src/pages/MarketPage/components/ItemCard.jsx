@@ -1,20 +1,32 @@
 import heartIcon from "../../../assets/images/icons/ic_heart.svg";
 import "./ItemCard.css";
+import { useState } from "react";
 
 function ItemCard({ item }) {
+  const [hasImageError, setHasImageError] = useState(false);
   const imageUrl = item.images?.[0];
+  const canShowImage = imageUrl && !hasImageError;
 
   return (
     <article className="item-card">
-      {imageUrl ? (
+      {/* {imageUrl ? (
+        <img src={imageUrl} alt={item.name} className="item-card-image" />
+      ) : (
+        <div className="item-card-image item-card-image-placeholder">
+          이미지 준비 중
+        </div>
+      )} */}
+
+      {canShowImage ? (
         <img
           src={imageUrl}
           alt={item.name}
           className="item-card-image"
+          onError={() => setHasImageError(true)}
         />
       ) : (
         <div className="item-card-image item-card-image-placeholder">
-          이미지 준비 중
+          이미지 준비중
         </div>
       )}
 
