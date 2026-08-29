@@ -1,9 +1,7 @@
+import MarketPage from "./pages/MarketPage/MarketPage";
+
 function App() {
-  return (
-    <main>
-      <h1>판다마켓</h1>
-    </main>
-  );
+  return <MarketPage />
 }
 
 export default App;

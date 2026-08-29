@@ -1,0 +1,17 @@
+.market-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 80px;
+}
+
+.market-section + .market-section {
+  margin-top: 40px;
+}
+
+.market-section-title {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 700;
+}
