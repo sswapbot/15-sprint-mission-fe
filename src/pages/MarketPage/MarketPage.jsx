@@ -4,8 +4,8 @@ import ItemCard from "./components/ItemCard";
 import Pagination from "../../components/UI/Pagination";
 import "./MarketPage.css";
 import { useEffect, useState } from "react";
-
-
+import searchIcon from "../../assets/images/icons/ic_search.svg";
+import sortMobileIcon from "../../assets/images/icons/ic_sort_mobile.svg";
 
 //임시연결
 const BEST_PAGE_SIZE = {
@@ -53,6 +53,10 @@ const ALL_PAGE_SIZE = {
 
 function MarketPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [orderBy, setOrderBy] = useState("recent");
+  const [searchInput, setSearchInput] = useState("");
+  const [keyword, setKeyword] = useState("");
+
   //화면 크기 출력 test
   // const deviceType = useDeviceType();
 
@@ -61,9 +65,10 @@ function MarketPage() {
 
   const deviceType = useDeviceType();
   const allProductsPageSize = ALL_PAGE_SIZE[deviceType];
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [allProductsPageSize]);
+  }, [allProductsPageSize, orderBy, keyword]);
 
   // 베스트 상품 요청
   const {
@@ -85,12 +90,29 @@ function MarketPage() {
   } = useProducts({
     page: currentPage,
     pageSize: allProductsPageSize,
-    orderBy: "recent",
+    orderBy,
+    keyword,
   });
 
   const totalPages = Math.ceil(
     allProductsTotalCount / allProductsPageSize
-  )
+  );
+
+  //검색실행 함수 만들기
+  function handleSearchSubmit(event) {
+    event.preventDefault();
+    setKeyword(searchInput);
+  }
+
+  function handleSearchInputChange(event) {
+    const nextValue = event.target.value;
+
+    setSearchInput(nextValue);
+
+    if (nextValue === "") {
+      setKeyword("");
+    }
+  }
 
   // console.log({
   //   deviceType,
@@ -111,7 +133,9 @@ function MarketPage() {
         </div> */}
 
         {isBestLoading ? (
-          <p className="market-status">상품을 불러오는 중입니다.</p>
+          <p className="market-status">
+            상품을 불러오는 중입니다.
+          </p>
         ) : bestError ? (
           <p className="market-status market-status-error">
             상품을 불러오지 못했습니다.
@@ -126,13 +150,66 @@ function MarketPage() {
       </section>
 
       <section className="market-section">
-        <h1 className="market-section-title">판매 중인 상품</h1>
+        <div className="market-section-header">
+          <h1 className="market-section-title">
+            판매 중인 상품
+          </h1>
+
+          <form
+            className="market-search-form"
+            onSubmit={handleSearchSubmit}
+          >
+            <button type="submit" aria-label="상품 검색">
+              <img src={searchIcon} alt="" />
+            </button>
+
+            <input
+              type="search"
+              value={searchInput}
+              onChange={handleSearchInputChange}
+              placeholder="검색할 상품을 입력해주세요"
+            />
+          </form>
+
+          <button
+            type="button"
+            className="product-register-button"
+          >
+            상품 등록하기
+          </button>
+
+          <div className="market-sort-control">
+            <img
+              className="market-sort-icon"
+              src={sortMobileIcon}
+              alt=""
+              aria-hidden="true"
+            />
+
+            <select
+              className="market-sort-select"
+              value={orderBy}
+              onChange={(event) =>
+                setOrderBy(event.target.value)
+              }
+            >
+              <option value="recent">최신순</option>
+              <option value="favorite">좋아요순</option>
+            </select>
+          </div>
+        </div>
 
         {isAllLoading ? (
-          <p className="market-status">상품을 불러오는 중입니다.</p>
+          <p className="market-status">
+            상품을 불러오는 중입니다.
+          </p>
         ) : allError ? (
           <p className="market-status market-status-error">
             상품을 불러오지 못했습니다.
+          </p>
+        ) : allProducts.length === 0 ? (
+          <p className="market-status">
+            검색 결과가 없습니다.
           </p>
         ) : (
           <div className="all-items-grid">
@@ -142,12 +219,12 @@ function MarketPage() {
           </div>
         )}
 
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            disabled={isAllLoading}
-          />
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          disabled={isAllLoading}
+        />
       </section>
     </main>
   );
