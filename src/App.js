@@ -1,5 +1,6 @@
 import Header from "./components/Layout/Header";
 import MarketPage from "./pages/MarketPage/MarketPage";
+import Footer from "./components/Layout/Footer";
 
 function App() {
   return (
@@ -9,6 +10,7 @@ function App() {
       <div className="with-header">
         <MarketPage />
       </div>
+      <Footer />
     </>
   );
 }
